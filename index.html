@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!--
+	NOTES:
+	1. All tokens are represented by '$' sign in the template.
+	2. You can write your code only wherever mentioned.
+	3. All occurrences of existing tokens will be replaced by their appropriate values.
+	4. Blank lines will be removed automatically.
+	5. Remove unnecessary comments before creating your template.
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="authoring-tool" content="Adobe_Animate_CC">
+<title>index</title>
+<!-- write your code here -->
+<style>
+  #animation_container {
+	position:absolute;
+	margin:auto;
+	left:0;right:0;
+	top:0;bottom:0;
+  }
+</style>
+<script src="https://code.createjs.com/1.0.0/createjs.min.js"></script>
+<script src="index.js?1754825332848"></script>
+<script>
+// Global Scripts
+	const kingsData = [
+  { id:"K1",
+    name: "الملك زوسر",
+    achievements: ["K1A1","K1A2"],    
+	hints: ["K1H1","K1H2"],
+  },
+  {
+	id:"K2",
+    name: "الملك سنفرو",
+    achievements: ["K2A1","K2A2", "K2A3", "K2A4"],    
+	hints: ["K2H1","K2H2", "K2H3", "K2H4"],    
+  },
+  {
+	id:"K3",
+    name: "الملك خوفو",
+    achievements: ["K3A1","K3A2","K3A3"],
+	hints: ["K3H1","K3H2" ,"K3H3"],
+  },
+  {
+	id:"K4",
+    name: "الملك خفرع",
+    achievements: ["K4A1","K4A2"],    
+	hints:  ["K4H1","K4H2"],    
+  },
+  {
+	id:"K5",
+    name: "الملك أوسركاف",
+    achievements: ["K5A1","K5A2"],    
+	hints: ["K5H1","K5H2"],   
+  },
+  {
+	id:"K6",
+	name: "الملك أوناس",
+    achievements: ["K6A1","K6A2"],    
+	hints: ["K6H1","K6H2"],    
+  },
+];
+let clonedKings = kingsData.map(king => ({
+  id:king.id,
+  name: king.name,
+  achievements: [...king.achievements],
+  hints:[...king.hints]
+}));
+const kingsDataMap = {
+  K1A1: "أسست الأسرة الثالثة",
+  K1A2: "شيدت الهرم المدرج بسقارة",
+  K1H1: "أسس الأسرة الثالثة",
+  K1H2: "شيد الهرم المدرج بسقارة",
+  K2A1: "أسست الأسرة الرابعة",
+  K2A2: "لُقبت بالملك المحسن المحبوب",
+  K2A3: "أرسلت أسطولا بحريًا لفينيقيا",
+  K2A4: "أرسلت حملة لتأمين حدود مصر الجنوبية",
+  K2H1: "أسس الأسرة الرابعة",
+  K2H2: "لُقب بالملك المحسن المحبوب",
+  K2H3: "أرسل أسطولا بحريًا لفينيقيا",
+  K2H4: "أرسل حملة لتأمين حدود مصر الجنوبية",
+  K3A1: "ثانى ملوك الأسرة الرابعة",
+  K3A2: "شيدت الهرم الأكبر بالجيزة",
+  K3A3: "ازدهرت فى عهدى التجارة الخارجية",
+  K3H1: "هو ثانى ملوك الأسرة الرابعة",
+  K3H2: "شيد الهرم الأكبر بالجيزة",
+  K3H3: "ازدهرت فى عهده التجارة الخارجية",
+  K4A1: "صاحب الهرم الأوسط بالجيزة",
+  K4A2: "أمرت بنحت تمثال أبو الهول",
+  K4H1: "هو صاحب الهرم الأوسط بالجيزة",
+  K4H2: "أمر بنحت تمثال أبو الهول",
+  K5A1: "أسست الأسرة الخامسة",
+  K5A2: "أول من شيد معابد الشمس المكشوفة",
+  K5H1: "أسس الأسرة الخامسة",
+  K5H2: "هو أول من شيد معابد الشمس المكشوفة",
+  K6A1: "آخر ملوك الأسرة الخامسة",
+  K6A2: "أول من كتب نصوص الأهرام",
+  K6H1: "هو آخر ملوك الأسرة الخامسة",
+  K6H2: "هو أول من كتب نصوص الأهرام",
+};
+let countQuestions = 0; 
+let wrongAnswers = 0;
+let currentAttempts = 0;
+let score = 0;
+let totalQuestions = kingsData.reduce((sum, king) => sum + king.achievements.length, 0);
+const scorePerQuestion = 100 / totalQuestions;
+var soundsArray = [];
+const getRandomKingQestionAndHint = () =>{	
+	const availableKings = clonedKings.filter(king => king.achievements.length > 0);
+    if (availableKings.length === 0) return null;
+	//console.log("the availableKings is : ",availableKings)
+	const kingIndex = Math.floor(Math.random() * availableKings.length);
+	const randomKing = availableKings[kingIndex];
+	//console.log("the king is ", randomKing)
+	const achievements = randomKing.achievements;
+	const questionIndex = Math.floor(Math.random() * achievements.length);
+	const question = achievements.splice(questionIndex, 1)[0];	
+	//console.log("the question of the king is : ", question);
+	const tempHint = question.replace("A", "H");
+    const possibleHints = randomKing.hints.filter(hint => hint !== tempHint);
+    const hint = possibleHints[Math.floor(Math.random() * possibleHints.length)];
+	//console.log("the hint of the king for this question is ",hint);
+	return {
+	  kingId:randomKing.id,
+      kingName: randomKing.name,
+      question,
+      hint,
+	}	
+}
+function calculateScore(root) {
+	const correctAnswers = Math.floor(score / scorePerQuestion); // عدد الإجابات الصحيحة
+    const finalScore = Math.round((correctAnswers / totalQuestions) * 100); // حساب النسبة بدقة
+    console.log("Final Score: " + finalScore + "%");
+    if (finalScore < 50) {
+        root.gotoAndStop("wrongScore");
+		root.wrongScore.wrongScoreText.text = finalScore + "%";
+    } else if (finalScore <= 80) {
+        root.gotoAndStop("goodScore");
+		root.goodScore.goodScoreText.text = finalScore + "%";
+    } else {
+        root.gotoAndStop("correctScore");
+		root.correctScore.correctScoreText.text = finalScore + "%";
+    }
+}
+function retakeQuiz(root){
+   clonedKings = kingsData.map(king => ({
+		id:king.id,
+		name: king.name,
+		achievements: [...king.achievements],
+		hints:[...king.hints]
+   }));
+   root.trials.gotoAndStop(1);
+   countQuestions = 0;
+   score = 0;
+   wrongAnswers = 0;
+   currentAttempts = 0;
+   root.question.text = "";
+   root.hint.text = "";
+}
+createjs.Sound.registerSound({
+	id: "click",
+	src: "sounds/click.mp3"
+})
+createjs.Sound.registerSound({
+    id: "correct_answer",
+    src: "sounds/correct_answer.mp3"
+})
+createjs.Sound.registerSound({
+	id: "wrong_answer",
+	src: "sounds/wrong_answer.mp3"
+})
+createjs.Sound.registerSound({
+	id: "Timer _fast option",
+	src: "sounds/Timer _fast option.mp3"
+})</script>
+<script>
+var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
+function init() {
+	canvas = document.getElementById("canvas");
+	anim_container = document.getElementById("animation_container");
+	dom_overlay_container = document.getElementById("dom_overlay_container");
+	var comp=AdobeAn.getComposition("B0BE1A27D557EC45ABCA04DCE651E9E4");
+	var lib=comp.getLibrary();
+	var loader = new createjs.LoadQueue(false);
+	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
+	loader.addEventListener("complete", function(evt){handleComplete(evt,comp)});
+	var lib=comp.getLibrary();
+	loader.loadManifest(lib.properties.manifest);
+}
+function handleFileLoad(evt, comp) {
+	var images=comp.getImages();	
+	if (evt && (evt.item.type == "image")) { images[evt.item.id] = evt.result; }	
+}
+function handleComplete(evt,comp) {
+	//This function is always called, irrespective of the content. You can use the variable "stage" after it is created in token create_stage.
+	var lib=comp.getLibrary();
+	var ss=comp.getSpriteSheet();
+	var queue = evt.target;
+	var ssMetadata = lib.ssMetadata;
+	for(i=0; i<ssMetadata.length; i++) {
+		ss[ssMetadata[i].name] = new createjs.SpriteSheet( {"images": [queue.getResult(ssMetadata[i].name)], "frames": ssMetadata[i].frames} )
+	}
+	exportRoot = new lib.index();
+	stage = new lib.Stage(canvas);
+	stage.enableMouseOver();	
+	//Registers the "tick" event listener.
+	fnStartAnimation = function() {
+		stage.addChild(exportRoot);
+		createjs.Ticker.framerate = lib.properties.fps;
+		createjs.Ticker.addEventListener("tick", stage);
+	}	    
+	//Code to support hidpi screens and responsive scaling.
+	AdobeAn.makeResponsive(true,'both',true,1,[canvas,anim_container,dom_overlay_container]);	
+	AdobeAn.compositionLoaded(lib.properties.id);
+	fnStartAnimation();
+}
+</script>
+<!-- write your code here -->
+</head>
+<body onload="init();" style="margin:0px;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:1024px; height:576px">
+		<canvas id="canvas" width="1024" height="576" style="position: absolute; display: block; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:1024px; height:576px; position: absolute; left: 0px; top: 0px; display: block;">
+		</div>
+	</div>
+</body>
+</html>
